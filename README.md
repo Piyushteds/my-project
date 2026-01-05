@@ -95,7 +95,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 👤 Author
 
-[Your Name]
+[Smit patel,Vinod Kumar, Piyush Sinha and Vansh Patel]
 
 ## 🙏 Acknowledgments
 
