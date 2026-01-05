@@ -1,0 +1,570 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IN Indian Travel Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .planner-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+        }
+        
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .budget-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        .budget-display span {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 40px;
+        }
+        
+        .itinerary-day {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .cost-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .cost-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tips-section {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .contact-section {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .budget-status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        .budget-good {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .budget-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        @media (max-width: 768px) {
+            .planner-card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Indian Travel Planner</h1>
+            <p>Plan your perfect Indian vacation within your budget</p>
+        </div>
+        
+        <div class="planner-card">
+            <div class="form-section">
+                <h2>📝 Travel Preferences</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="budget">Total Budget (INR)</label>
+                        <input type="number" id="budget" min="1000" value="20000" step="500">
+                        <div class="budget-display">
+                            <span id="budget-display">₹20,000</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="days">Number of Days</label>
+                        <input type="number" id="days" min="1" max="30" value="5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="city">Preferred City</label>
+                        <select id="city">
+                            <option value="delhi">Delhi</option>
+                            <option value="mumbai">Mumbai</option>
+                            <option value="goa">Goa</option>
+                            <option value="jaipur">Jaipur</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="group_size">Number of Travelers</label>
+                        <input type="number" id="group_size" min="1" max="10" value="2">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="travel_style">Travel Style</label>
+                        <select id="travel_style">
+                            <option value="budget">Budget</option>
+                            <option value="mid_range" selected>Mid Range</option>
+                            <option value="luxury">Luxury</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Preferred Activities</label>
+                    <div class="checkbox-group" id="activity-categories">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="generatePlan()">
+                    <span>🚀 Generate Travel Plan</span>
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="loader"></div>
+                <p>Planning your perfect Indian itinerary...</p>
+            </div>
+            
+            <div class="result-section" id="result-section">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Format currency
+        function formatCurrency(amount) {
+            return '₹' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+        
+        // Update budget display
+        document.getElementById('budget').addEventListener('input', function(e) {
+            const amount = parseInt(e.target.value) || 0;
+            document.getElementById('budget-display').textContent = formatCurrency(amount);
+        });
+        
+        // Load activity categories
+        async function loadActivityCategories() {
+            const response = await fetch('/get_activity_categories');
+            const data = await response.json();
+            
+            const container = document.getElementById('activity-categories');
+            container.innerHTML = '';
+            
+            data.categories.forEach((category, index) => {
+                const div = document.createElement('div');
+                div.className = 'checkbox-item';
+                div.innerHTML = `
+                    <input type="checkbox" id="cat-${index}" value="${category}" checked>
+                    <label for="cat-${index}">${category.charAt(0).toUpperCase() + category.slice(1)}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        // Generate travel plan
+        async function generatePlan() {
+            const budget = document.getElementById('budget').value;
+            const days = document.getElementById('days').value;
+            const city = document.getElementById('city').value;
+            const travelStyle = document.getElementById('travel_style').value;
+            const groupSize = document.getElementById('group_size').value;
+            
+            // Get selected activity categories
+            const activityCategories = Array.from(
+                document.querySelectorAll('#activity-categories input:checked')
+            ).map(cb => cb.value);
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result-section').style.display = 'none';
+            
+            try {
+                const response = await fetch('/plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        budget: parseFloat(budget),
+                        days: parseInt(days),
+                        city: city,
+                        activity_categories: activityCategories,
+                        travel_style: travelStyle,
+                        group_size: parseInt(groupSize)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayItinerary(data.itinerary);
+                } else {
+                    alert('Error generating itinerary');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error generating itinerary');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        // Display itinerary
+function displayItinerary(itinerary) {
+    const resultSection = document.getElementById('result-section');
+    
+    // Store itinerary for saving
+    window.currentItinerary = itinerary;
+    
+    let html = `
+        <div class="header">
+            <h2>🎉 Your Travel Itinerary</h2>
+            <p>${itinerary.city} | ${itinerary.days} Days | ${itinerary.group_size} Traveler(s)</p>
+        </div>
+        
+        <div class="${itinerary.budget_remaining >= 0 ? 'budget-good' : 'budget-warning'} budget-status">
+            Total Budget: ${formatCurrency(itinerary.total_budget)} | 
+            Estimated Cost: ${formatCurrency(itinerary.total_estimated_cost)} | 
+            Remaining: ${formatCurrency(itinerary.budget_remaining)}
+        </div>
+        
+        <div class="cost-breakdown">
+    `;
+    
+    // Cost breakdown
+    for (const [category, amount] of Object.entries(itinerary.cost_breakdown)) {
+        const percentage = ((amount / itinerary.total_estimated_cost) * 100).toFixed(1);
+        html += `
+            <div class="cost-item">
+                <strong>${category.charAt(0).toUpperCase() + category.slice(1)}</strong><br>
+                ${formatCurrency(amount)} (${percentage}%)
+            </div>
+        `;
+    }
+    
+    html += `</div>`;
+    
+    // Daily plans
+    html += `<h3>📅 Daily Itinerary</h3>`;
+    
+    itinerary.daily_plans.forEach(dayPlan => {
+        html += `
+            <div class="itinerary-day">
+                <h4>Day ${dayPlan.day} (Total: ${formatCurrency(dayPlan.total_cost)})</h4>
+                
+                <div class="activities-section">
+                    <h5>🎯 Activities:</h5>
+        `;
+        
+        if (dayPlan.activities && dayPlan.activities.length > 0) {
+            dayPlan.activities.forEach(activity => {
+                html += `
+                    <div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px;">
+                        <strong>${activity.best_time ? activity.best_time.toUpperCase() : 'DAY'}: ${activity.name}</strong><br>
+                        Cost: ${formatCurrency(activity.cost_per_person * itinerary.group_size)} | 
+                        Duration: ${activity.duration_hours} hrs<br>
+                        Location: ${activity.location}<br>
+                        <em>${activity.description}</em>
+                    </div>
+                `;
+            });
+        } else {
+            html += `<p>No activities planned for this day.</p>`;
+        }
+        
+        html += `
+                </div>
+                
+                <div class="meals-section">
+                    <h5>🍽️ Meals:</h5>
+        `;
+        
+        if (dayPlan.meals && dayPlan.meals.length > 0) {
+            dayPlan.meals.forEach(meal => {
+                html += `
+                    <div style="margin: 5px 0;">
+                        • ${meal.type ? meal.type.toUpperCase() : 'MEAL'}: ${meal.cuisine} at ${meal.location} - 
+                        ${formatCurrency(meal.cost_per_meal * itinerary.group_size)}
+                    </div>
+                `;
+            });
+        }
+        
+        html += `
+                </div>
+                
+                <div class="transport-section">
+                    <h5>🚗 Transportation:</h5>
+        `;
+        
+        if (dayPlan.transportation && dayPlan.transportation.length > 0) {
+            dayPlan.transportation.forEach(transport => {
+                html += `
+                    <div style="margin: 5px 0;">
+                        • ${transport.mode}: ${transport.description} - 
+                        ${formatCurrency(transport.cost * itinerary.group_size)}
+                    </div>
+                `;
+            });
+        }
+        
+        html += `
+                </div>
+            </div>
+        `;
+    });
+    
+    // Accommodation
+    if (itinerary.daily_plans.length > 0 && itinerary.daily_plans[0].accommodation) {
+        const acc = itinerary.daily_plans[0].accommodation;
+        html += `
+            <div class="tips-section">
+                <h4>🏨 Accommodation</h4>
+                <p><strong>${acc.name}</strong> (${acc.type})</p>
+                <p>Cost per night: ${formatCurrency(acc.cost_per_night)} | 
+                Location: ${acc.location}</p>
+                <p>Total accommodation cost: ${formatCurrency(acc.cost_per_night * itinerary.days * itinerary.group_size)}</p>
+            </div>
+        `;
+    }
+    
+    // Tips
+    html += `
+        <div class="tips-section">
+            <h4>💡 Money Saving Tips for Indian Travelers</h4>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+                <li>Book trains 3 months in advance for 40-50% savings</li>
+                <li>Use IRCTC app for train bookings and tatkal tickets</li>
+                <li>Consider overnight trains to save accommodation cost</li>
+                <li>Travel during off-season (monsoon) for better deals</li>
+                <li>Use UPI for payments to avoid forex charges</li>
+                <li>Carry student ID for discounts at monuments</li>
+                <li>Eat at local dhabas for authentic & cheap food</li>
+            </ul>
+        </div>
+        
+        <div class="contact-section">
+            <h4>📞 Important Contacts for Indian Travelers</h4>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+                <li>Police: 100</li>
+                <li>Ambulance: 102/108</li>
+                <li>Tourist Helpline: 1363/1800-11-1363</li>
+                <li>Women Helpline: 1091</li>
+                <li>Railway Enquiry: 139</li>
+            </ul>
+        </div>
+        
+        <button class="btn" onclick="saveItinerary()" style="margin-top: 20px;">
+            <span>💾 Save Itinerary</span>
+        </button>
+    `;
+    
+    resultSection.innerHTML = html;
+    resultSection.style.display = 'block';
+    
+    // Scroll to results
+    resultSection.scrollIntoView({ behavior: 'smooth' });
+}
+        
+        // Save itinerary
+        async function saveItinerary() {
+            try {
+                const response = await fetch('/save_itinerary', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(window.currentItinerary)
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert(`Itinerary saved as ${data.filename}`);
+                }
+            } catch (error) {
+                console.error('Error saving itinerary:', error);
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadActivityCategories);
+    </script>
+</body>
+</html>
